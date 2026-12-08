@@ -79,6 +79,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            mkdir -p android/app
             printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/cashier-release.keystore
             ls -lh android/app/cashier-release.keystore
             echo "signed=true" >> "$GITHUB_OUTPUT"
@@ -95,9 +96,8 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ls -la app/cashier-release.keystore
           ./gradlew assembleRelease \
-            -Pandroid.injected.signing.store.file=app/cashier-release.keystore \
+            -Pandroid.injected.signing.store.file=cashier-release.keystore \
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
