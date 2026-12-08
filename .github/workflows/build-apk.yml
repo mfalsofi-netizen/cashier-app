@@ -63,11 +63,11 @@ jobs:
 
       - name: Generate Android App Icons
         run: |
-          if [ -d "assets" ] || [ -d "resources" ]; then
-            npm install --no-save @capacitor/assets
+          if [ -f "assets/icon-only.png" ] || [ -f "assets/icon-only.jpg" ] || { [ -f "assets/icon-foreground.png" ] && [ -f "assets/icon-background.png" ]; }; then
+            npm install --no-save @capacitor/assets@4
             npx capacitor-assets generate --android
           else
-            echo "No assets folder found; skipping icon generation."
+            echo "No valid Capacitor icon source files found in assets/; skipping icon generation."
           fi
 
       - name: Prepare Release Keystore (if configured)
