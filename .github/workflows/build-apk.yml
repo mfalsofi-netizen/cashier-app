@@ -63,11 +63,19 @@ jobs:
 
       - name: Generate Android App Icons
         run: |
-          if [ -f "assets/icon-only.png" ] || [ -f "assets/icon-only.jpg" ] || { [ -f "assets/icon-foreground.png" ] && [ -f "assets/icon-background.png" ]; }; then
+          if [ -f "assets/icon.png" ]; then
+            mkdir -p resources
+            cp "assets/icon.png" "assets/icon-only.png"
+            cp "assets/icon.png" "resources/icon.png"
+            npm install --no-save @capacitor/assets@4
+            npx capacitor-assets generate --android
+          elif [ -f "assets/icon-only.png" ]; then
+            mkdir -p resources
+            cp "assets/icon-only.png" "resources/icon.png"
             npm install --no-save @capacitor/assets@4
             npx capacitor-assets generate --android
           else
-            echo "No valid Capacitor icon source files found in assets/; skipping icon generation."
+            echo "No icon.png found in assets/; skipping icon generation."
           fi
 
       - name: Prepare Release Keystore (if configured)
@@ -97,7 +105,6 @@ jobs:
           cd android
           chmod +x gradlew
           KEYSTORE_ABS="$(pwd)/app/cashier-release.keystore"
-          ls -la "$KEYSTORE_ABS"
           ./gradlew assembleRelease \
             -Pandroid.injected.signing.store.file="$KEYSTORE_ABS" \
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
