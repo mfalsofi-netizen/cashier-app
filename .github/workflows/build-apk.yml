@@ -254,6 +254,23 @@ jobs:
           grep -q 'registerPlugin(CashierBiometricPlugin.class)' "${JAVA_DIR}/MainActivity.java"
           echo "Native AndroidX Biometric plugin configured and verified successfully."
 
+      - name: Configure Camera & Barcode Permissions in AndroidManifest.xml
+        run: |
+          set -euo pipefail
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ ! -f "$MANIFEST" ]; then
+            echo "::error::AndroidManifest.xml not found!"
+            exit 1
+          fi
+
+          if ! grep -q 'android.permission.CAMERA' "$MANIFEST"; then
+            sed -i 's|<application|    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n\n    <application|' "$MANIFEST"
+          fi
+
+          grep -q 'android.permission.CAMERA' "$MANIFEST"
+          grep -q 'android.hardware.camera' "$MANIFEST"
+          echo "Camera & Barcode permissions configured and verified successfully."
+
       - name: Bump Android versionCode automatically
         run: |
           set -euo pipefail
